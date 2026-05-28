@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Recipes — ChefAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400;1,9..144,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body id="bodyRoot">
+
+  <header>
+    <div class="header-inner">
+      <a href="{{ url_for('index') }}" class="logo">Chef<span>AI</span></a>
+      <div style="flex:1"></div>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <div class="nav-user">
+        <a href="{{ url_for('user_profile', username=user.username) }}" class="nav-avatar">
+          {% if user.profile_image %}
+            <img src="{{ url_for('static', filename=user.profile_image) }}" alt="">
+          {% else %}👤{% endif %}
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="flash flash-{{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="main" style="padding-top:32px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div class="section-title" style="margin-bottom:0">👨‍🍳 My Recipes</div>
+      <a href="{{ url_for('add_recipe') }}" class="btn-primary">+ Add Recipe</a>
+    </div>
+
+    <div class="recipe-grid">
+      {% for r in recipes %}
+        {% set is_fav = r.id in fav_ids %}
+        <div class="recipe-card" onclick="openRecipe({{ r.id }})">
+          <div class="card-img">
+            {% if r.image_path %}
+              <img src="{{ url_for('static', filename=r.image_path) }}" alt="{{ r.name }}"
+                   onerror="this.parentElement.innerHTML='{{ r.emoji }}'">
+            {% else %}{{ r.emoji }}{% endif %}
+          </div>
+          <div class="card-body">
+            <div class="card-badges">
+              {% if r.is_spicy  %}<span class="badge badge-spicy">🌶️ Spicy</span>{% endif %}
+              {% if r.is_quick  %}<span class="badge badge-quick">⚡ Quick</span>{% endif %}
+              {% if r.is_budget %}<span class="badge badge-budget">💰 Budget</span>{% endif %}
+            </div>
+            <div class="card-title">{{ r.name }}</div>
+            <div class="card-meta">
+              <span>⏱ {{ r.cook_time }}</span>
+              <span>👥 {{ r.servings }}</span>
+              {% if r.avg_rating > 0 %}<span>⭐ {{ r.avg_rating }}</span>{% endif %}
+              <button class="fav-btn {% if is_fav %}active{% endif %}"
+                      onclick="event.stopPropagation(); handleFav({{ r.id }}, this)">
+                {{ '❤️' if is_fav else '🤍' }}
+              </button>
+            </div>
+            <div class="card-cost">₱{{ '{:,}'.format(r.total_cost | int) }} <span>est. total</span></div>
+
+            <!-- Owner actions -->
+            <div class="card-actions" onclick="event.stopPropagation()">
+              <a href="{{ url_for('edit_recipe', recipe_id=r.id) }}" class="action-btn action-edit">✏️ Edit</a>
+              <form method="POST" action="{{ url_for('delete_recipe', recipe_id=r.id) }}"
+                    onsubmit="return confirm('Delete this recipe?')" style="display:inline">
+                <button type="submit" class="action-btn action-delete">🗑 Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="no-results">
+          <div class="icon">🍳</div>
+          <p>No recipes yet</p>
+          <small><a href="{{ url_for('add_recipe') }}">Add your first recipe →</a></small>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay" style="display:none" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal"></div>
+  </div>
+  <div class="voice-modal" id="voiceModal" style="display:none">
+    <div class="voice-box">
+      <div class="voice-wave">🎙️</div>
+      <h3>Listening...</h3>
+      <p id="voiceText">Say a recipe name</p>
+      <button class="voice-cancel" onclick="cancelVoice()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const LOGGED_IN = true;
+    const SESSION_USER_ID = {{ user.id }};
+  </script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile — ChefAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400;1,9..144,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body id="bodyRoot">
+  <header>
+    <div class="header-inner">
+      <a href="{{ url_for('index') }}" class="logo">Chef<span>AI</span></a>
+      <div style="flex:1"></div>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </header>
+
+  <div class="main" style="padding-top:32px; max-width:560px">
+    <div class="section-title">✏️ Edit Profile</div>
+
+    <form method="POST" enctype="multipart/form-data" class="recipe-form">
+      <div class="form-group">
+        <label>Profile Photo</label>
+        {% if user.profile_image %}
+          <img src="{{ url_for('static', filename=user.profile_image) }}" class="img-preview" id="imgPreview" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:8px">
+        {% else %}
+          <div id="imgPreview" style="font-size:56px;margin-bottom:8px">👤</div>
+        {% endif %}
+        <input type="file" name="profile_image" accept=".jpg,.jpeg,.png,.webp" onchange="previewImg(this,'imgPreview')">
+      </div>
+
+      <div class="form-group">
+        <label>Bio</label>
+        <textarea name="bio" rows="3" placeholder="Tell other cooks about yourself...">{{ user.bio or '' }}</textarea>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <button type="submit" class="btn-primary">Save Changes</button>
+        <a href="{{ url_for('user_profile', username=user.username) }}" class="btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
