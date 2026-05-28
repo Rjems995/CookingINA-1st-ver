@@ -1,4 +1,4 @@
-# ChefAI — Flask + PostgreSQL
+# ChefAI/CookingINA — Flask + PostgreSQL
 
 A Filipino recipe web app with AI-powered features, built with Flask and PostgreSQL.
 
@@ -107,3 +107,6 @@ After seeding, a demo account is created:
 | `favorites` | User–recipe favorites (many-to-many) |
 | `ratings` | 1–5 star ratings per user per recipe |
 | `reviews` | Free-text comments on recipes |
+
+
+##THIS IS FOR A SCHOOL PROJECT!!
